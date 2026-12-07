@@ -61,7 +61,8 @@ class Catalog:
         score: float | None = None,
         camera: str | None = None,
     ) -> None:
-        rel = os.path.relpath(Path(file), self.path.parent)
+        # Always store forward slashes so a catalog stays valid when the folder moves between OSes.
+        rel = Path(os.path.relpath(Path(file), self.path.parent)).as_posix()
         sess = self._data["sessions"].setdefault(str(session_id), {"moments": {}})
         if camera:
             sess["camera"] = camera

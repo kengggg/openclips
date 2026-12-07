@@ -10,11 +10,12 @@ the place to claim an item.
 - Arm capture (`openclips capture`) and complete a session
 - List sessions and moments, delete moments
 - Open the SoftAP and download full-resolution JPEGs (`openclips sync`)
+- All of the above on Windows 11 with `BleakTransport` and `NetshWifi`
 
 ## Near term
 
-- **Validate `BleakTransport` on macOS and Windows.** The wedge is a
-  BlueZ artefact; native stacks should work but nobody has tried.
+- **Validate `BleakTransport` on macOS.** Windows works (see HARDWARE.md);
+  macOS still needs a Wi-Fi helper and a live test.
 - **Thumbnails.** `RESOLUTION_THUMB` answers 500 on freshly captured
   moments. Find when the camera generates them, or decode
   `/preview_header` and `/fetch_frame` for a cheap preview.
@@ -31,7 +32,7 @@ the place to claim an item.
 
 - A small GUI or system tray sync for Linux desktops, on top of
   `ConnectionManager`, `Syncer` and the event API (see `docs/LIBRARY.md`)
-- A cross-platform `sync` that joins Wi-Fi via the OS APIs
+- A `sync` Wi-Fi helper for macOS (Linux and Windows are done)
 - Firmware preservation notes: model formats in the update package, whether
   the AI pipeline can run outside the camera
 

@@ -134,6 +134,8 @@ def test_sync_downloads_jpegs(store, fake, capsys, tmp_path, monkeypatch):
     monkeypatch.setattr(nm, "join_nmcli", lambda creds, iface, log=None: calls.append(("join", creds.ssid)) or True)
     monkeypatch.setattr(nm, "forget_nmcli", lambda ssid: calls.append(("forget", ssid)))
     monkeypatch.setattr(nm, "restore_nmcli", lambda conn: calls.append(("restore", conn)))
+    # Exercise the nmcli joiner on every OS; the real per-platform choice is covered in test_wifi_netsh.
+    monkeypatch.setattr(cli, "default_wifi_joiner", lambda iface, restore: nm.NmcliWifi(iface=iface, restore=restore))
 
     def fake_post(url, path, body, timeout=30.0):
         assert path == "/fetch_moment" and url == "http://192.168.49.10:8080"

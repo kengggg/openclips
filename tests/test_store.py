@@ -1,6 +1,9 @@
 import json
 import os
 import stat
+import sys
+
+import pytest
 
 from openclips.store import Pairing, PairingStore, default_path
 
@@ -13,6 +16,7 @@ def test_default_path_honours_env(tmp_path, monkeypatch):
     assert default_path() == tmp_path / "x.json"
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX file modes; Windows ignores chmod 0600")
 def test_roundtrip_and_permissions(tmp_path):
     path = tmp_path / "sub" / "pairings.json"
     s = PairingStore(path)
