@@ -21,15 +21,18 @@ while the cover is open, and `openclips` pulls them down. No cloud, no
 account, no Google services.
 
 > **Status:** alpha. The full path (pair, capture, list, Wi-Fi, download)
-> is validated live on firmware 1.8 from Linux. macOS and Windows have a
-> transport but nobody has tested it against a camera yet.
+> is validated live on firmware 1.8 from Linux, and on Windows 11. macOS
+> has a transport but nobody has tested it against a camera yet.
 
 ## What you need
 
 * A Google Clips camera you own, ideally on firmware 1.8.
-* Linux with BlueZ and `btgatt-client` (package `bluez-utils` on Arch,
+* **Linux** with BlueZ and `btgatt-client` (package `bluez-utils` on Arch,
   `bluez` or `bluez-tools` elsewhere), a Bluetooth 4+ adapter and Wi-Fi.
   NetworkManager is used by `openclips sync` to join the camera's network.
+* or **Windows 10/11** with Bluetooth LE and Wi-Fi, and the `ble` extra
+  (`pip install -e '.[ble]'`). `openclips sync` joins the camera's network
+  with `netsh`. See [`docs/HARDWARE.md`](docs/HARDWARE.md#windows-host-checklist).
 * Python 3.10 or newer.
 
 ## Install

@@ -28,6 +28,25 @@ not just the CLI. See `docs/LIBRARY.md`.
 - Packaging build check, Python 3.14 in CI, coverage, Dependabot, release and
   PyPI publish workflows, pre-commit config, CITATION.cff.
 
+### Added (Windows)
+- `openclips.wifi_netsh.NetshWifi`: joins the camera's SoftAP on Windows with
+  `netsh wlan` (temporary WPA2 profile, removed on leave; previous network
+  restored). `openclips sync` now works on Windows.
+- CLI picks the platform's defaults: `--transport` is `btgatt` on Linux and
+  `bleak` elsewhere; `sync` uses NetworkManager on Linux and netsh on Windows,
+  and explains the manual route on other platforms.
+- Windows CI job.
+
+### Fixed
+- `BleakTransport` on Windows reads the GATT table uncached. After a factory
+  reset Windows' cached table hides the indicate characteristic and every
+  connect failed with "Characteristic … was not found".
+- `BleakTransport` raises bleak connect and write errors as
+  `ConnectionError`, so `ConnectionManager` retries a flaky first connect and
+  `Camera` reports a dropped link as `ConnectionLost` instead of a traceback.
+- `Catalog` stores relative paths with forward slashes on every OS.
+- Tests that need POSIX (`termios`, file modes) are skipped on Windows.
+
 ### Changed
 - `Camera(..., log=)` removed in favour of stdlib `logging` under `openclips.*`.
 - `CameraState.update_from()` returns a dict of changes instead of a bool.

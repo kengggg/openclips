@@ -51,6 +51,23 @@ retail unit running firmware 1.8.
   Linux. It wedges the sidecar and the only cure is a factory reset,
   which also erases pairing.
 
+## Windows host checklist
+
+Validated on Windows 11 with a laptop's built-in Intel Bluetooth and Wi-Fi
+adapter.
+
+* `pip install -e '.[ble]'`. The CLI uses `bleak` (WinRT) on Windows; no
+  `--transport` flag is needed.
+* `openclips sync` joins the SoftAP with `netsh wlan` and reconnects to the
+  previous network afterwards. No admin rights are needed.
+* Windows caches GATT tables. `BleakTransport` asks for an uncached read so
+  a camera that was factory-reset is not seen with its old table.
+* The first connect after a wake often fails once; the CLI retries. The
+  one-connection-per-wake rule still applies: press the shutter if a
+  second command right after the first reports a lost link.
+* `bleak` did not wedge the sidecar on Windows in any run (pair, status,
+  sessions, capture, complete, sync).
+
 ## Recovering from a wedge
 
 1. Short pinhole press. Wait for the breathing LED. Try `openclips status`.

@@ -345,9 +345,28 @@ def _progress_printer(verbose: bool):
     return show
 
 
-def cmd_sync(args) -> int:
-    from .wifi_nmcli import NmcliWifi
+def default_wifi_joiner(iface: str | None, restore: bool):
+    """The bundled Wi-Fi helper for this OS: NetworkManager on Linux, netsh on Windows."""
+    if sys.platform == "win32":
+        from .wifi_netsh import NetshWifi
 
+        return NetshWifi(iface=iface, restore=restore)
+    if sys.platform.startswith("linux"):
+        from .wifi_nmcli import NmcliWifi
+
+        return NmcliWifi(iface=iface, restore=restore)
+    raise SystemExit(
+        f"`openclips sync` has no Wi-Fi helper for {sys.platform} yet. "
+        "Run `openclips wifi --hold`, join the network it prints by hand, then use the library's NullWifi."
+    )
+
+
+def default_transport_name() -> str:
+    """``btgatt`` on Linux (the proven path), ``bleak`` elsewhere."""
+    return "btgatt" if sys.platform.startswith("linux") else "bleak"
+
+
+def cmd_sync(args) -> int:
     store = PairingStore(args.store)
     out_root = os.path.abspath(os.path.expanduser(args.out))
     with connect_paired(args, store) as cam:
@@ -355,7 +374,7 @@ def cmd_sync(args) -> int:
         syncer = Syncer(
             cam,
             out_root,
-            wifi=NmcliWifi(iface=args.iface, restore=not args.keep_wifi),
+            wifi=default_wifi_joiner(args.iface, restore=not args.keep_wifi),
             on_progress=_progress_printer(args.verbose),
             overwrite=args.overwrite,
         )
@@ -427,8 +446,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--transport",
         choices=["btgatt", "bleak"],
-        default=os.environ.get("OPENCLIPS_TRANSPORT", "btgatt"),
-        help="BLE backend (Linux: btgatt; macOS/Windows: bleak)",
+        default=os.environ.get("OPENCLIPS_TRANSPORT", default_transport_name()),
+        help="BLE backend (default: btgatt on Linux, bleak on macOS/Windows)",
     )
     p.add_argument("--store", help="pairing store path (default: ~/.config/openclips/pairings.json)")
     p.add_argument("--retries", type=int, default=4, help="GATT connect attempts (default 4)")
@@ -480,7 +499,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--duration", type=float, default=0, help="seconds (default: until Ctrl-C)")
     s.set_defaults(func=cmd_watch)
 
-    s = sub.add_parser("sync", help="download moments as JPEG files (Linux + NetworkManager)")
+    s = sub.add_parser("sync", help="download moments as JPEG files (Linux: NetworkManager; Windows: netsh)")
     s.add_argument("--out", default="./clips", help="output folder (default ./clips)")
     s.add_argument("--session", type=int, help="only this session id")
     s.add_argument("--moments", help="comma-separated moment ids (with --session)")

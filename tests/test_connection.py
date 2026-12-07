@@ -1,4 +1,5 @@
 import os
+import sys
 
 import pytest
 from fake_lens import FakeLens
@@ -93,6 +94,7 @@ def test_ensure_reconnects_after_link_loss():
 
 
 def test_default_transport_factory_names():
-    assert default_transport_factory("btgatt").__name__ == "BtgattTransport"
+    if sys.platform != "win32":  # btgatt drives a PTY (termios), which Windows lacks
+        assert default_transport_factory("btgatt").__name__ == "BtgattTransport"
     with pytest.raises(ValueError):
         default_transport_factory("zigbee")
