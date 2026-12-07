@@ -96,6 +96,14 @@ hardware. Read [`docs/LIBRARY.md`](docs/LIBRARY.md) before building on it.
 this camera. Its BLE sidecar wedges and only a factory reset recovers.
 `BtgattTransport` is the proven path.
 
+## Android app
+
+[`android/`](android/) is a small Android app (Kotlin, Android 13+) built on
+the same protocol: browse the camera's photos, save the ones you want to
+the phone's gallery, delete the rest, or pair a reset camera. Its tests
+check the port byte for byte against this package. See
+[`android/README.md`](android/README.md).
+
 ## Documentation
 
 | Document | Contents |
